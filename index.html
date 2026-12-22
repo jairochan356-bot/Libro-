@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reina pepiada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      background: #233262;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 16px 24px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .encabezado {
+      text-align: center;
+    }
+
+    .encabezado h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitulo {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .escena {
+      width: 100%;
+      max-width: 720px;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1800px;
+      position: relative;
+    }
+
+    .libro {
+      width: 310px;
+      height: 245px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s ease;
+    }
+
+    .libro.abierto {
+      transform: translateX(155px);
+    }
+
+    .hoja {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .hoja.volteada {
+      transform: rotateY(-180deg);
+    }
+
+    .cara {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 6px 18px 18px 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .reverso {
+      transform: rotateY(180deg);
+      border-radius: 18px 6px 6px 18px;
+      border-right: 3px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .frente {
+      border-left: 3px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .portada {
+      background: #b99e9c;
+      color: #4a2028;
+      position: relative;
+    }
+
+    .portada::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 22px;
+      background: #8c2430;
+    }
+
+    .portada-texto {
+      margin-left: 16px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff6f5;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .portada-pista {
+      margin-left: 16px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .icono {
+      font-size: 3.1rem;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    .frase {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #1e293b;
+    }
+
+    .numero {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.5;
+      color: #0f172a;
+    }
+
+    .reverso .numero {
+      right: auto;
+      left: 14px;
+    }
+
+    .barra {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .barra button {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .barra button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .barra button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    #indicador {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    @media (max-width: 680px) {
+      .escena {
+        height: 220px;
+      }
+
+      .libro {
+        width: 170px;
+        height: 175px;
+      }
+
+      .libro.abierto {
+        transform: translateX(85px);
+      }
+
+      .icono {
+        font-size: 2.1rem;
+      }
+
+      .frase {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="encabezado">
+    <h1>Reina pepiada 💖</h1>
+    <p class="subtitulo" id="subtitulo">10 páginas ✓</p>
+  </header>
+
+  <main class="escena">
+    <div class="libro" id="libro"></div>
+  </main>
+
+  <nav class="barra">
+    <button id="btnAnterior" type="button">← Anterior</button>
+    <span id="indicador">Portada</span>
+    <button id="btnSiguiente" type="button">Siguiente →</button>
+    <button id="btnReiniciar" type="button">↺</button>
+  </nav>
+
+  <script>
+    const paginas = [
+      { texto: "Estoy ahorrando", icono: "🐷💸", fondo: "#ffffff", color: "#0284c7" },
+      { texto: "Pa' comprarte el sol", icono: "☀️", fondo: "#fff7ed", color: "#db2777" },
+      { texto: "Días grises", icono: "☁️", fondo: "#e2e8f0", color: "#111827" },
+      { texto: "Cambian con tu voz", icono: "🌈🌼", fondo: "linear-gradient(180deg, #38bdf8 0%, #7dd3fc 62%, #65a30d 62%)", color: "#db2777" },
+      { texto: "Veo las nubes color tornasol", icono: "🌌🏠", fondo: "linear-gradient(180deg, #1d4ed8 0%, #2563eb 64%, #4d7c0f 64%)", color: "#facc15" },
+      { texto: "Te acurruco dentro e' un girasol", icono: "🌻", fondo: "#fefce8", color: "#a16207" },
+      { texto: "Tú me endulzas con tu pelo", icono: "🍭🍬", fondo: "linear-gradient(135deg, #f9a8d4, #fde68a, #a7f3d0)", color: "#7e22ce" },
+      { texto: "Y me despego del suelo", icono: "🛩️☁️", fondo: "#dbeafe", color: "#1e3a8a" },
+      { texto: "Si tus labios están más buenos", icono: "💋", fondo: "#fff1f2", color: "#e11d48" },
+      { texto: "Que los jugos que hace mi abuelo", icono: "🍋🧊", fondo: "repeating-linear-gradient(90deg, #dcfce7 0 14px, #bbf7d0 14px 28px)", color: "#14532d" }
+    ];
+
+    const libro = document.getElementById("libro");
+    const indicador = document.getElementById("indicador");
+    const btnAnterior = document.getElementById("btnAnterior");
+    const btnSiguiente = document.getElementById("btnSiguiente");
+    const btnReiniciar = document.getElementById("btnReiniciar");
+
+    function crearContenido(indicePagina) {
+      if (indicePagina === -1) {
+        return `
+          <div class="portada-texto">Ábreme</div>
+          <div class="portada-pista">Toca para pasar página</div>
+        `;
+      }
+
+      const item = paginas[indicePagina];
+      if (!item) {
+        return `
+          <div class="icono">💖</div>
+          <div class="frase" style="color:#4a2028;">Fin</div>
+        `;
+      }
+
+      return `
+        <div class="icono">${item.icono}</div>
+        <div class="frase" style="color:${item.color};">${item.texto}</div>
+        <span class="numero">${indicePagina + 1} / ${paginas.length}</span>
+      `;
+    }
+
+    function obtenerFondo(indicePagina) {
+      if (indicePagina === -1) return "#b99e9c";
+      const item = paginas[indicePagina];
+      return item ? item.fondo : "#b99e9c";
+    }
+
+    const totalHojas = Math.ceil((paginas.length + 1) / 2);
+    const hojas = [];
+    let hojaActual = 0;
+
+    for (let i = 0; i < totalHojas; i++) {
+      const idxFrente = i * 2 - 1;
+      const idxReverso = i * 2;
+
+      const hoja = document.createElement("div");
+      hoja.className = "hoja";
+      hoja.style.zIndex = totalHojas - i;
+
+      const frente = document.createElement("div");
+      frente.className = idxFrente === -1 ? "cara frente portada" : "cara frente";
+      frente.style.background = obtenerFondo(idxFrente);
+      frente.innerHTML = crearContenido(idxFrente);
+
+      const reverso = document.createElement("div");
+      reverso.className = "cara reverso";
+      reverso.style.background = obtenerFondo(idxReverso);
+      reverso.innerHTML = crearContenido(idxReverso);
+
+      hoja.appendChild(frente);
+      hoja.appendChild(reverso);
+
+      hoja.addEventListener("click", () => {
+        if (i === hojaActual) {
+          irSiguiente();
+        } else if (i === hojaActual - 1) {
+          irAnterior();
+        }
+      });
+
+      libro.appendChild(hoja);
+      hojas.push(hoja);
+    }
+
+    function actualizarVista() {
+      libro.classList.toggle("abierto", hojaActual > 0);
+
+      hojas.forEach((hoja, i) => {
+        if (i < hojaActual) {
+          hoja.classList.add("volteada");
+          hoja.style.zIndex = i + 1;
+        } else {
+          hoja.classList.remove("volteada");
+          hoja.style.zIndex = totalHojas - i;
+        }
+      });
+
+      btnAnterior.disabled = hojaActual === 0;
+      btnSiguiente.disabled = hojaActual === totalHojas;
+
+      if (hojaActual === 0) {
+        indicador.textContent = "Portada";
+      } else {
+        const izq = (hojaActual - 1) * 2 + 1;
+        const der = Math.min(izq + 1, paginas.length);
+        indicador.textContent = izq === der ? `Pág. ${izq}` : `Págs. ${izq}-${der}`;
+      }
+    }
+
+    function irSiguiente() {
+      if (hojaActual < totalHojas) {
+        hojaActual++;
+        actualizarVista();
+      }
+    }
+
+    function irAnterior() {
+      if (hojaActual > 0) {
+        hojaActual--;
+        actualizarVista();
+      }
+    }
+
+    btnSiguiente.addEventListener("click", irSiguiente);
+    btnAnterior.addEventListener("click", irAnterior);
+    btnReiniciar.addEventListener("click", () => {
+      hojaActual = 0;
+      actualizarVista();
+    });
+
+    actualizarVista();
+  </script>
+</body>
+</html>
